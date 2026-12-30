@@ -2,4 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /admin/
 Disallow: /includes/
+Disallow: /portfolio-admin/
+Disallow: /portfolio/private/
 Sitemap: https://www.visiotec.cl/sitemap.xml
