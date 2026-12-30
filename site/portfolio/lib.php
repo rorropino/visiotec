@@ -58,7 +58,7 @@ function vt_portfolio_markup(PDO $db): string {
     $cmsMedia=function_exists('vt_cms_project_media')?vt_cms_project_media($db):[];
     ob_start(); ?>
 <div class="stats reveal" data-portfolio-source="mysql"><div><b>+15</b><span>Años de experiencia</span></div><div><b>+30</b><span>Proyectos desarrollados</span></div><div><b>+15</b><span>Sistemas desarrollados</span></div></div>
-<div class="filters" role="group" aria-label="Filtrar proyectos"><button class="active" data-filter="all" aria-pressed="true">Todos</button><?php foreach($cats as $c): ?><button data-filter="<?= vt_e($c['slug']) ?>" aria-pressed="false"><?= vt_e($c['label']) ?></button><?php endforeach; ?></div>
+<h3 class="portfolio-list-heading">Proyectos destacados</h3><div class="filters" role="group" aria-label="Filtrar proyectos"><button class="active" data-filter="all" aria-pressed="true">Todos</button><?php foreach($cats as $c): ?><button data-filter="<?= vt_e($c['slug']) ?>" aria-pressed="false"><?= vt_e($c['label']) ?></button><?php endforeach; ?></div>
 <div class="projects" id="project-list"><?php foreach($projects as $i=>$p):
 $photos=$cmsMedia[(int)$p['id']]??[];$cover=null;$logo=null;$gallery=[];
 foreach($photos as $photo){if($photo['role']==='cover'&&$cover===null)$cover=$photo;elseif($photo['role']==='logo'&&$logo===null)$logo=$photo;elseif($photo['role']==='gallery'&&count($gallery)<3)$gallery[]=$photo;}
