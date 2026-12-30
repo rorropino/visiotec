@@ -41,7 +41,7 @@ def write(p,b,mode=0o644):
     with sftp.open(p,'wb') as f:f.write(b)
     sftp.chmod(p,mode)
 def same(b):
-    return b'VisioTec' in b and ((b'typed-word' in b and b'circuit-canvas' in b) or b'solution.engine' in b or b'class="workflow-demo reveal"' in b)
+    return b'VisioTec' in b and ((b'typed-word' in b and b'circuit-canvas' in b) or b'solution.engine' in b or (b'id="demo-request"' in b and b'id="hero-stage"' in b and b'vt-services:start' in b))
 def http(path):
     request=urllib.request.Request('https://www.visiotec.cl/'+path,headers={'User-Agent':'VisioTec-deploy-check/2','Cache-Control':'no-cache'})
     with urllib.request.urlopen(request,timeout=15) as r:return r.read()
