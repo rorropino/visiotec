@@ -32,36 +32,66 @@ $$('.filters button').forEach(button=>button.addEventListener('click',()=>{
 }));
 /* Accessible tech layers */
 const layers={
-  software:{num:'01 / 04',title:'Software a medida',description:'Interfaces, roles, reglas de negocio y módulos diseñados para que la tecnología se adapte a tu operación.',tags:['ARQUITECTURA','APLICACIONES','APIs'],log:'system.software.initialize()',out:'CAPA CONECTADA'},
-  ai:{num:'02 / 04',title:'Inteligencia artificial',description:'Modelos y asistentes que interpretan información, proponen decisiones y ayudan a automatizar trabajo con supervisión.',tags:['ASISTENTES','IA APLICADA','ANÁLISIS'],log:'intelligence.model.prepare()',out:'CONTEXTO PROCESADO'},
-  data:{num:'03 / 04',title:'Datos conectados',description:'Unificamos fuentes, validamos la información y transformamos datos dispersos en indicadores útiles.',tags:['SQL','PIPELINES','DASHBOARDS'],log:'data.pipeline.connect()',out:'FUENTES SINCRONIZADAS'},
-  automation:{num:'04 / 04',title:'Automatización',description:'Orquestamos procesos entre herramientas, reglas de negocio y alertas para reducir tareas repetitivas.',tags:['WORKFLOWS','EVENTOS','INTEGRACIONES'],log:'workflow.engine.execute()',out:'FLUJO VALIDADO'}
+  software:{num:'01 / 04',title:'Recepción de solicitudes',description:'El sistema recibe el mensaje y verifica que tenga el contenido necesario para procesarlo.',tags:['ENTRADA','VALIDACIÓN'],log:'Solicitud recibida',out:'LISTO PARA PROBAR'},
+  ai:{num:'02 / 04',title:'Clasificación automática',description:'Un conjunto de reglas determina si se trata de soporte, integración, ERP, IA o automatización, y asigna una prioridad.',tags:['REGLAS EN PHP','PRIORIDAD'],log:'Clasificación por reglas de negocio',out:'ÁREA IDENTIFICADA'},
+  data:{num:'03 / 04',title:'Registro virtual del caso',description:'Se prepara un código de referencia y una ficha de atención como vista previa. No se guarda en la base de datos.',tags:['TICKET DE EJEMPLO','SIN GUARDAR'],log:'Crear referencia temporal',out:'VISTA PREVIA'},
+  automation:{num:'04 / 04',title:'Notificación preparada',description:'Se muestra a qué equipo se derivaría el caso y el texto del aviso. No se envía ningún mensaje.',tags:['ENRUTAMIENTO','SIN ENVIAR'],log:'Preparar aviso virtual',out:'AVISO GENERADO'}
 };
 const systemTitle=$('#system-title'),systemDesc=$('#system-description'),systemNum=$('#system-number'),systemTags=$('#system-tags'),systemLog=$('#system-log'),systemOut=$('#system-out');
 let selectedSystem='software',demoBusy=false;
 function renderLayer(id){
-  const item=layers[id];if(!item||!systemTitle)return;
-  selectedSystem=id;systemNum.textContent=item.num;systemTitle.textContent=item.title;systemDesc.textContent=item.description;systemLog.textContent=item.log;systemOut.textContent=item.out;
-  systemTags.replaceChildren(...item.tags.map(t=>{const el=document.createElement('span');el.textContent=t;return el;}));
-  $$('.cap-node').forEach(node=>{let active=node.dataset.system===id;node.classList.toggle('active',active);node.setAttribute('aria-pressed',String(active));});
+ const item=layers[id];if(!item||!systemTitle)return;
+ selectedSystem=id;systemNum.textContent=item.num;systemTitle.textContent=item.title;systemDesc.textContent=item.description;systemLog.textContent=item.log;systemOut.textContent=item.out;
+ systemTags.replaceChildren(...item.tags.map(t=>{const span=document.createElement('span');span.textContent=t;return span;}));
+ $$('.cap-node').forEach(node=>{const active=node.dataset.system===id;node.classList.toggle('active',active);node.setAttribute('aria-pressed',String(active));});
 }
 $$('.cap-node').forEach(node=>node.addEventListener('click',()=>{if(!demoBusy)renderLayer(node.dataset.system);}));
-const demoButton=$('#run-demo');
+const demoField=$('#demo-request'),demoResult=$('#demo-result'),demoButton=$('#run-demo');
+$$('[data-demo-example]').forEach(button=>button.addEventListener('click',()=>{
+ if(demoBusy||!demoField)return;
+ demoField.value=button.dataset.demoExample;
+ demoResult.hidden=true;demoResult.replaceChildren();
+ demoField.focus();
+}));
+function demoText(tag,cls,value){const node=document.createElement(tag);if(cls)node.className=cls;node.textContent=value;return node;}
+function showDemoResult(data){
+ demoResult.hidden=false;demoResult.replaceChildren();
+ const title=demoText('h4','demo-result-title','Solicitud procesada: '+data.ticket);
+ const detail=demoText('p','demo-result-summary',data.category+' · Prioridad '+data.priority+' · Equipo: '+data.team);
+ const list=document.createElement('ol');list.className='demo-steps';
+ for(const step of data.steps){const li=document.createElement('li');li.append(demoText('b','',step.title),demoText('span','',step.detail));list.append(li);}
+ const footer=demoText('p','demo-result-disclaimer','✓ Validación y clasificación ejecutadas en PHP. ✕ Nada fue guardado o enviado.');
+ demoResult.append(title,detail,list,footer);
+}
 demoButton?.addEventListener('click',async()=>{
-  if(demoBusy)return;demoBusy=true;demoButton.disabled=true;demoButton.textContent='Procesando simulación…';
-  const original=selectedSystem;
-  const steps=['software','data','ai','automation'];
-  try {
-    for(const key of steps){
-      renderLayer(key);systemLog.textContent=layers[key].log;
-      systemOut.textContent='SIMULANDO CONEXIÓN…';
-      if(!reduced)await new Promise(resolve=>setTimeout(resolve,570));
-      systemOut.textContent='✓ '+layers[key].out;
-    }
-    if(!reduced)await new Promise(resolve=>setTimeout(resolve,600));
-  }finally{
-    renderLayer(original);demoButton.disabled=false;demoButton.textContent='Ejecutar simulación ↗';demoBusy=false;
-  }
+ if(demoBusy||!demoField)return;
+ const text=demoField.value.trim();
+ if(text.length<12||text.length>500){
+   demoResult.hidden=false;demoResult.replaceChildren(demoText('p','demo-result-error','Escribe entre 12 y 500 caracteres para probar.'));
+   demoField.focus();return;
+ }
+ demoBusy=true;demoButton.disabled=true;demoButton.textContent='Procesando solicitud…';
+ demoResult.hidden=false;demoResult.replaceChildren(demoText('p','demo-result-progress','Validando solicitud y aplicando reglas en el servidor…'));
+ const previous=selectedSystem;
+ const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),12000);
+ try{
+   const response=await fetch('/demo/procesar.php',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({solicitud:text}),signal:controller.signal});
+   const data=await response.json();
+   if(!response.ok||!data.ok||!Array.isArray(data.steps)||data.steps.length!==4||data.stored!==false||data.sent!==false)throw new Error(data.error||'Respuesta de la demostración inválida');
+   const keys=['software','ai','data','automation'];
+   for(let i=0;i<keys.length;i++){
+     renderLayer(keys[i]);
+     systemLog.textContent=data.steps[i].title;
+     systemOut.textContent=data.steps[i].detail;
+     if(!reduced)await new Promise(resolve=>setTimeout(resolve,380));
+   }
+   showDemoResult(data);
+ }catch(error){
+   demoResult.hidden=false;demoResult.replaceChildren(demoText('p','demo-result-error','No se pudo ejecutar el ejemplo. Intenta nuevamente. No se guardaron datos.'));
+ }finally{
+   clearTimeout(timeout);renderLayer(previous);
+   demoBusy=false;demoButton.disabled=false;demoButton.textContent='Procesar solicitud de ejemplo ↗';
+ }
 });
 /* Magnetic controls, 3D spotlight cards, mouse-reactive topology. All effects are optional. */
 if(fine&&!reduced){

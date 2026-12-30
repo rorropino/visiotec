@@ -103,7 +103,7 @@ try:
     for attempt in range(4):
         try:
             page=http(q)
-            assert b'solution.engine' in page and b'data-filter' in page
+            assert b'id="demo-request"' in page and b'data-filter' in page and b'vt-services:start' in page
             assert b'visiotec-whatsapp-float' in page and b'https://wa.me/56977725352?' in page
             assert b'.visiotec-whatsapp-float' in http('assets/css/visiotec-v2.css'+q)
             assert b'.capability-map' in http('assets/css/visiotec-v3.css'+q)
@@ -141,6 +141,16 @@ try:
             write(temp,original_config,0o600);sftp.posix_rename(temp,config_path)
             print('Previous database configuration restored',flush=True)
         raise RuntimeError('Portfolio MySQL or admin verification failed')
+    # Real server-side rule-processing check: never persists data or sends messages.
+    import json
+    req=urllib.request.Request('https://www.visiotec.cl/demo/procesar.php',
+        data=json.dumps({'solicitud':'El sistema de reservas falla al confirmar pagos.'}).encode(),
+        headers={'Content-Type':'application/json','Accept':'application/json','User-Agent':'VisioTec-deploy-check/3'},method='POST')
+    with urllib.request.urlopen(req,timeout=15) as response:
+        demo=json.loads(response.read())
+    if not demo.get('ok') or len(demo.get('steps',[]))!=4 or demo.get('stored') is not False or demo.get('sent') is not False:
+        raise RuntimeError('Production demo API verification failed')
+    print('Demo PHP verification: 4 steps, rule-based, no persistence, no sends',flush=True)
     print('Production HTTP verified; updated files:',len(changes))
 except Exception:
     for dest,prior in reversed(changes):
