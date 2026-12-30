@@ -106,7 +106,10 @@ try:
             assert b'solution.engine' in page and b'data-filter' in page
             assert b'visiotec-whatsapp-float' in page and b'https://wa.me/56977725352?' in page
             assert b'.visiotec-whatsapp-float' in http('assets/css/visiotec-v2.css'+q)
-            assert b'contact-form' in http('assets/js/visiotec-v2.js'+q)
+            assert b'.capability-map' in http('assets/css/visiotec-v3.css'+q)
+            assert b'contact-form' in http('assets/js/visiotec-v3.js'+q)
+            assert b'id="capability-map"' in page and b'id="hero-stage"' in page and b'id="contact-dialog"' in page
+            assert b'gsap/3.15.1' in page
             assert b'urlset' in http('sitemap.xml'+q)
             assert b'Privacidad' in http('privacidad.html'+q)
             break

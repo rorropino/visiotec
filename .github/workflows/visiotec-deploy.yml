@@ -18,6 +18,7 @@ jobs:
       - name: Validate frontend
         run: |
           node --check site/assets/js/visiotec-v2.js
+          node --check site/assets/js/visiotec-v3.js
           python3 deploy/validate.py
           python3 -m py_compile deploy/production.py deploy/migrate_php.py deploy/provision_portfolio.py
           find site -type f -name '*.php' -print0 | xargs -0 -n1 php -l

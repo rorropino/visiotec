@@ -17,7 +17,11 @@ p=P();p.feed(Path('site/index.html').read_text())
 assert len(p.ids)==len(set(p.ids))
 assert all(x[1:] in p.ids for x in p.links if x.startswith('#'))
 assert Counter(p.categories)=={'own':9,'client':4,'system':4,'lab':2}
+assert len(set(p.ids)) >= 20
+assert set(['inicio','soluciones','experiencia','software','inteligencia','erp','aplicaciones','proyectos','proceso','preguntas','contacto','contact-dialog','contact-form','run-demo','hero-stage','capability-map']).issubset(set(p.ids))
+assert Path('site/assets/js/visiotec-v3.js').exists()
+assert Path('site/assets/css/visiotec-v3.css').exists()
 assert all(Path('site'+x).is_file() for x in p.assets)
 assert Path('site/privacidad.html').is_file()
 ElementTree.parse('site/sitemap.xml')
-print('19 fichas, assets, anchors, IDs y sitemap: OK')
+print('VisioTec v3: 19 fichas, 10+ secciones, portafolio MySQL, assets, anchors, IDs y sitemap: OK')
