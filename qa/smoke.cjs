@@ -49,7 +49,7 @@ try{
  await p.goto('http://127.0.0.1:8766/',{waitUntil:'domcontentloaded'});
  await p.locator('[data-tilt]').first().hover();await p.mouse.move(200,200);
  await p.locator('[data-system="automation"]').click();
- if(await p.locator('#system-title').textContent()!=='Automatización')throw Error('Motion-enabled interaction');
+ if(await p.locator('#system-title').textContent()!=='Notificación preparada')throw Error('Motion-enabled interaction');
  if(errors.length)throw Error('Animation enabled JS errors: '+errors.join('; '));
  console.log('Motion-enabled desktop controls: OK');await p.close();
 }finally{await browser.close();}
