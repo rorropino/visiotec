@@ -54,11 +54,10 @@ function vt_projects(PDO $db,bool $public=true): array {
     return $db->query('SELECT p.id,p.category_id,p.title,p.kind,p.status,p.description,p.url,p.monogram,p.sort_order,p.active,p.updated_at,(p.image_data IS NOT NULL) AS has_image,c.slug,c.label,c.group_type FROM vt_projects p JOIN vt_categories c ON c.id=p.category_id '.($public?'WHERE p.active=1 ':'').'ORDER BY p.sort_order,p.id')->fetchAll();
 }
 function vt_portfolio_markup(PDO $db): string {
-    $projects=vt_projects($db);$cats=vt_categories($db);$count=['web'=>0,'system'=>0,'other'=>0];
+    $projects=vt_projects($db);$cats=vt_categories($db);
     $cmsMedia=function_exists('vt_cms_project_media')?vt_cms_project_media($db):[];
-    foreach($projects as $r)$count[$r['group_type']]++;
     ob_start(); ?>
-<div class="stats reveal" data-portfolio-source="mysql"><?php foreach(['web'=>'Webs y propuestas','system'=>'Sistemas','other'=>'Otros proyectos'] as $k=>$label): ?><div><b><?= vt_e(str_pad((string)$count[$k],2,'0',STR_PAD_LEFT)) ?></b><span><?= vt_e($label) ?></span></div><?php endforeach; ?></div>
+<div class="stats reveal" data-portfolio-source="mysql"><div><b>+15</b><span>Años de experiencia</span></div><div><b>+30</b><span>Proyectos desarrollados</span></div><div><b>+15</b><span>Sistemas desarrollados</span></div></div>
 <div class="filters" role="group" aria-label="Filtrar proyectos"><button class="active" data-filter="all" aria-pressed="true">Todos</button><?php foreach($cats as $c): ?><button data-filter="<?= vt_e($c['slug']) ?>" aria-pressed="false"><?= vt_e($c['label']) ?></button><?php endforeach; ?></div>
 <div class="projects" id="project-list"><?php foreach($projects as $i=>$p):
 $photos=$cmsMedia[(int)$p['id']]??[];$cover=null;$logo=null;$gallery=[];

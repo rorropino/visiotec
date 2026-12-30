@@ -9,6 +9,7 @@ try{
   if(!await p.locator('#hero-title').isVisible())throw Error('Hero not visible');
   if(await p.locator('.service').count()!==6)throw Error('Service tile count');
   if(await p.locator('.workflow-steps li').count()!==4)throw Error('Workflow step count');
+  if((await p.locator('.stats b').allTextContents()).join(',')!=='+15,+30,+15')throw Error('Trajectory metrics missing');
   if(await p.locator('.project').count()!==19)throw Error('19 portfolio fallback projects missing');
   for(const anchor of ['#software','#inteligencia','#erp','#aplicaciones','#experiencia','#proceso','#contacto']){
     if(await p.locator(anchor).count()!==1)throw Error('Missing commercial section '+anchor);

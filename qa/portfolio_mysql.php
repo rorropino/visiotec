@@ -8,6 +8,7 @@ $db->prepare('UPDATE vt_projects SET active=0 WHERE id=?')->execute([$id]);
 if(count(vt_projects($db))!==18)throw new RuntimeException('Hide failed');
 $db->prepare('UPDATE vt_projects SET active=1,title=? WHERE id=?')->execute(['QA <script>',$id]);
 $markup=vt_portfolio_markup($db);
+if(strpos($markup,'<div><b>+15</b><span>Años de experiencia</span></div><div><b>+30</b><span>Proyectos desarrollados</span></div><div><b>+15</b><span>Sistemas desarrollados</span></div>')===false)throw new RuntimeException('Public trajectory metrics missing');
 if(strpos($markup,'QA &lt;script&gt;')===false||strpos($markup,'data-portfolio-source="mysql"')===false)throw new RuntimeException('Render failed');
 $db->prepare('UPDATE vt_projects SET title=? WHERE id=?')->execute([$before['title'],$id]);
 if(!vt_url('https://example.com')||vt_url('javascript:alert(1)'))throw new RuntimeException('URL validation failed');
